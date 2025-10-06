@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
         // แนะนำผู้ใช้ให้ login ด้วย Google ก่อน แล้วจะเชื่อม GitHub ให้อัตโนมัติ
         final pendingCredential = e.credential;
         final email = e.email;
-        final providers = await FirebaseAuth.instance.fetchSignInMethodsForEmail(email!);
+  final providers = await FirebaseAuth.instance.fetchSignInMethodsForEmail(email!);
         if (providers.contains('google.com')) {
           // แจ้งผู้ใช้ให้ login ด้วย Google ก่อน
           showDialog(

@@ -1,51 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:ui';
 import 'onboard_screen.dart';
 import 'login_screen.dart';
 import 'register_screen.dart'; // <-- Import RegisterScreen
+import 'setting_screen.dart';
+import 'profile_screen.dart';
+import 'notification_screen.dart';
+import 'top_anime_screen.dart';
 
 // --- Widget สำหรับหน้า Home (Anime List) ---
 class AnimeListScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> animeList = [
-      {
-        'title': 'Sono Bisque Doll wa Koi wo Suru Season 2',
-        'year': '2025',
-        'rating': '8.1',
-        'image': 'lib/images/1.jpg',
-      },
-      {
-        'title': 'Dr. Stone: Science Future Part 2',
-        'year': '2025',
-        'rating': '8.5',
-        'image': 'lib/images/2.jpg',
-      },
-      {
-        'title': 'Dandadan 2nd Season',
-        'year': '2025',
-        'rating': '9.2',
-        'image': 'lib/images/3.jpg',
-      },
-      {
-        'title': "Kaoru Hana wa Rin to Saku",
-        'year': '2025',
-        'rating': '6.5',
-        'image': 'lib/images/4.jpg',
-      },
-      {
-        'title': 'Grand Blue Season 2',
-        'year': '2025',
-        'rating': '9.2',
-        'image': 'lib/images/5.jpg',
-      },
-      {
-        'title': 'Silent Witch: Chinmoku no Majo no Kakushigoto',
-        'year': '2025',
-        'rating': '8.7',
-        'image': 'lib/images/6.jpg',
-      },
-  ];
+  // ดึงข้อมูลจาก Firestore collection 'anime'
+  Stream<QuerySnapshot> getAnimeStream() {
+    return FirebaseFirestore.instance.collection('anime').snapshots();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,278 +30,184 @@ class AnimeListScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'My List',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  'Anime List',
+                  style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold),
                 ),
                 Icon(Icons.search, color: Colors.white, size: 28),
               ],
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.7,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-              ),
-              itemCount: animeList.length,
-              itemBuilder: (context, index) {
-                final anime = animeList[index];
-                return GestureDetector(
-                  onTap: () {},
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    curve: Curves.easeInOut,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2C2C2C),
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.25),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: Stack(
-                            children: [
-                              Image.asset(
-                                anime['image'],
-                                height: double.infinity,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                              Container(
-                                height: double.infinity,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      Colors.transparent,
-                                      Colors.black.withOpacity(0.55),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          top: 10,
-                          right: 10,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEC5FD5),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 4,
-                                ),
-                              ],
-                            ),
-                            child: const Text(
-                              'NEW',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.65),
-                              borderRadius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(18),
-                                bottomRight: Radius.circular(18),
-                              ),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  anime['title'],
-                                  style: GoogleFonts.kanit(
-                                    color: const Color(0xFFEC5FD5),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                    shadows: const [
-                                      Shadow(
-                                        color: Colors.black45,
-                                        offset: Offset(0, 1),
-                                        blurRadius: 2,
+            child: StreamBuilder<QuerySnapshot>(
+              stream: getAnimeStream(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Center(
+                    child: Text('ไม่มีข้อมูล Anime', style: TextStyle(color: Colors.white70)),
+                  );
+                }
+                final docs = snapshot.data!.docs;
+                return GridView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.7,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                  ),
+                  itemCount: docs.length,
+                  itemBuilder: (context, index) {
+                    final anime = docs[index].data() as Map<String, dynamic>;
+                    final docId = docs[index].id;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            return Dialog(
+                              backgroundColor: Color(0xFF232323),
+                              insetPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 32),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                              child: Container(
+                                width: MediaQuery.of(context).size.width * 0.95,
+                                padding: EdgeInsets.all(18),
+                                child: SingleChildScrollView(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(18),
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          height: 320,
+                                          child: anime['image'] != null && anime['image'].toString().startsWith('http')
+                                              ? Image.network(anime['image'], fit: BoxFit.cover)
+                                              : Image.asset(anime['image'] ?? '', fit: BoxFit.cover),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 18),
+                                      Text(anime['title'] ?? '-', style: GoogleFonts.kanit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 28, shadows: [Shadow(color: Colors.black45, blurRadius: 8)])),
+                                      const SizedBox(height: 8),
+                                      Text('ปี: ${anime['year'] ?? '-'}', style: GoogleFonts.kanit(color: Colors.white.withOpacity(0.85), fontSize: 18)),
+                                      Text('เรตติ้ง: ${anime['rating'] ?? '-'}', style: GoogleFonts.kanit(color: Colors.white.withOpacity(0.85), fontSize: 18)),
+                                      if (anime['description'] != null)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 8.0),
+                                          child: Text('รายละเอียด: ${anime['description']}', style: GoogleFonts.kanit(color: Colors.white70)),
+                                        ),
+                                      const SizedBox(height: 12),
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: () => Navigator.of(context).pop(),
+                                          child: Text('ปิด', style: GoogleFonts.kanit(color: Color(0xFF6A5AE0))),
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                Row(
-                                  children: [
-                                    Text(
-                                      anime['year'],
-                                      style: const TextStyle(color: Colors.grey, fontSize: 12),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      child: Card(
+                        elevation: 10,
+                        color: Colors.white.withOpacity(0.18),
+                        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            gradient: LinearGradient(
+                              colors: [Color(0xFF6A5AE0).withOpacity(0.22), Color(0xFF232323).withOpacity(0.92)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.22),
+                                blurRadius: 18,
+                                offset: Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 160,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.only(
+                                      topLeft: Radius.circular(24),
+                                      topRight: Radius.circular(24),
                                     ),
-                                    const SizedBox(width: 8),
-                                    const Icon(Icons.star, color: Colors.amber, size: 15),
-                                    Text(
-                                      anime['rating'],
-                                      style: const TextStyle(color: Colors.white, fontSize: 12),
-                                    ),
-                                  ],
+                                    child: anime['image'] != null && anime['image'].toString().startsWith('http')
+                                        ? Image.network(
+                                            anime['image'],
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Image.asset(
+                                            anime['image'] ?? '',
+                                            fit: BoxFit.cover,
+                                          ),
+                                  ),
                                 ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                                  child: Text(
+                                    anime['title'] ?? '',
+                                    style: GoogleFonts.kanit(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                      shadows: [Shadow(color: Colors.black45, blurRadius: 8)],
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                  child: Text(
+                                    'ปี: ${anime['year'] ?? '-'} | เรตติ้ง: ${anime['rating'] ?? '-'}',
+                                    style: GoogleFonts.kanit(color: Colors.white.withOpacity(0.85), fontSize: 14),
+                                  ),
+                                ),
+                                if (FirebaseAuth.instance.currentUser != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0, right: 8.0, top: 8.0, bottom: 8.0),
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.redAccent.withOpacity(0.12),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: IconButton(
+                                          icon: Icon(Icons.delete, color: Colors.redAccent, size: 26),
+                                          tooltip: 'ลบ Anime นี้',
+                                          onPressed: () async {
+                                            await FirebaseFirestore.instance.collection('anime').doc(docId).delete();
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 );
               },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// --- Widget สำหรับหน้า Profile ---
-class ProfileScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFF232323),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 32.0, left: 24.0, right: 24.0, bottom: 8.0),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundImage: NetworkImage(
-                    'https://i.pinimg.com/564x/7e/2e/7e/7e2e7e2e7e2e7e2e7e2e7e2e7e2e7e2e.jpg',
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Si Unico',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 22,
-                      ),
-                    ),
-                    const Text(
-                      '@unico',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEC5FD5),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.workspace_premium, color: Colors.white, size: 18),
-                      SizedBox(width: 4),
-                      Text('PREMIUM', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-            child: const Divider(color: Colors.grey),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.card_membership, color: Colors.orange),
-                  title: const Text('Membership Plan', style: TextStyle(color: Colors.white)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  onTap: () {},
-                ),
-                const SizedBox(height: 8),
-                const Text('Setting', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-                ListTile(
-                  leading: const Icon(Icons.person, color: Colors.orange),
-                  title: const Text('Account', style: TextStyle(color: Colors.white)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  onTap: () {},
-                ),
-                ListTile(
-                  leading: const Icon(Icons.notifications, color: Colors.orange),
-                  title: const Text('Notifications', style: TextStyle(color: Colors.white)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  onTap: () {},
-                ),
-                ListTile(
-                  leading: const Icon(Icons.download, color: Colors.orange),
-                  title: const Text('Download', style: TextStyle(color: Colors.white)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  onTap: () {},
-                ),
-                ListTile(
-                  leading: const Icon(Icons.play_circle, color: Colors.orange),
-                  title: const Text('Video Playback', style: TextStyle(color: Colors.white)),
-                  trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
-                  onTap: () {},
-                ),
-                const SizedBox(height: 24),
-                Center(
-                  child: TextButton.icon(
-                    onPressed: () {},
-                    icon: const Icon(Icons.logout, color: Colors.white),
-                    label: const Text('Log Out', style: TextStyle(color: Colors.white)),
-                    style: TextButton.styleFrom(
-                      backgroundColor: Colors.grey[800],
-                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],
@@ -351,23 +228,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Widget> _children = [
     AnimeListScreen(),
-    Center(
-      child: Image.network(
-        'https://i.ytimg.com/vi/L9JNH8p26wo/maxresdefault.jpg',
-        fit: BoxFit.cover,
-        height: double.infinity,
-        width: double.infinity,
-      ),
-    ),
+    TopAnimeScreen(),
+    SettingScreen(),
     ProfileScreen(),
-    Center(
-      child: Image.network(
-        'https://lwa-vr.com/imgs/common/og_image_jp.png',
-        fit: BoxFit.cover,
-        height: double.infinity,
-        width: double.infinity,
-      ),
-    ),
+    NotificationScreen(),
   ];
 
   void onTabTapped(int index) {
@@ -394,13 +258,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 43, 42, 42),
+  backgroundColor: const Color(0xFF181A20),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80),
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFEC5FD5), Color(0xFF232323)],
+              colors: [Color(0xFF6A5AE0), Color(0xFF232323)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -449,18 +313,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const SizedBox(width: 5.0),
                         if (user == null)
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFEC5FD5),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              elevation: 0,
-                            ),
-                            onPressed: _handleLogin,
-                            icon: const Icon(Icons.login, color: Colors.white),
-                            label: Text('Login', style: GoogleFonts.kanit(color: Colors.white, fontWeight: FontWeight.bold)),
-                          )
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFF6A5AE0),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      elevation: 0,
+                                    ),
+                                    onPressed: _handleLogin,
+                                    icon: const Icon(Icons.login, color: Colors.white),
+                                    label: Text('Login', style: GoogleFonts.kanit(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  )
                         else
                           Row(
                             children: [
@@ -492,43 +356,97 @@ class _HomeScreenState extends State<HomeScreen> {
         transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
         child: _children[_currentIndex],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFEC5FD5),
-        child: const Icon(Icons.add, color: Colors.white, size: 32),
-        onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      floatingActionButton: FirebaseAuth.instance.currentUser == null
+          ? null
+          : FloatingActionButton(
+              backgroundColor: const Color(0xFFEC5FD5),
+              child: const Icon(Icons.add, color: Colors.white, size: 32),
+              onPressed: () {
+                final user = FirebaseAuth.instance.currentUser;
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    final _titleController = TextEditingController();
+                    final _yearController = TextEditingController();
+                    final _ratingController = TextEditingController();
+                    final _imageController = TextEditingController();
+                    return AlertDialog(
+                      backgroundColor: const Color(0xFF232323),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      title: Text('เพิ่ม Anime', style: GoogleFonts.kanit(color: Color(0xFFEC5FD5), fontWeight: FontWeight.bold)),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextField(
+                              controller: _titleController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'ชื่อ Anime',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                            TextField(
+                              controller: _yearController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'ปี',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                            TextField(
+                              controller: _ratingController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'เรตติ้ง',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                            TextField(
+                              controller: _imageController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'ลิงก์รูปภาพ (URL)',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text('ยกเลิก', style: GoogleFonts.kanit(color: Colors.white)),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFFEC5FD5),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: () async {
+                            if (_titleController.text.isEmpty) return;
+                            await FirebaseFirestore.instance.collection('anime').add({
+                              'title': _titleController.text,
+                              'year': _yearController.text,
+                              'rating': _ratingController.text,
+                              'image': _imageController.text,
+                              'createdByEmail': user!.email,
+                              'createdAt': FieldValue.serverTimestamp(),
+                            });
+                            Navigator.pop(context);
+                          },
+                          child: Text('เพิ่ม', style: GoogleFonts.kanit(color: Colors.white)),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             ),
-            builder: (context) => Container(
-              height: 220,
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ฟีเจอร์ใหม่!', style: GoogleFonts.kanit(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFEC5FD5))),
-                  const SizedBox(height: 12),
-                  const Text('คุณสามารถเพิ่มฟีเจอร์หรือเนื้อหาใหม่ ๆ ได้ที่นี่'),
-                  const Spacer(),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFFEC5FD5),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('ปิด', style: TextStyle(color: Colors.white)),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFEC5FD5), Color(0xFF232323)],
+            colors: [Color(0xFF6A5AE0), Color(0xFF232323)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -554,17 +472,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Home',
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.settings, size: 32.0, color: _currentIndex == 1 ? Color(0xFFEC5FD5) : Colors.white70),
+                  icon: Icon(Icons.star, size: 32.0, color: _currentIndex == 1 ? Colors.yellowAccent : Colors.white70),
+                  label: 'แนะนำ',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.settings, size: 32.0, color: _currentIndex == 2 ? Color(0xFFEC5FD5) : Colors.white70),
                   label: 'Settings',
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.person, size: 32.0, color: _currentIndex == 2 ? Color(0xFFEC5FD5) : Colors.white70),
+                  icon: Icon(Icons.person, size: 32.0, color: _currentIndex == 3 ? Color(0xFFEC5FD5) : Colors.white70),
                   label: 'Profile',
                 ),
                 BottomNavigationBarItem(
                   icon: Stack(
                     children: [
-                      Icon(Icons.notifications, size: 32.0, color: _currentIndex == 3 ? Color(0xFFEC5FD5) : Colors.white70),
+                      Icon(Icons.notifications, size: 32.0, color: _currentIndex == 4 ? Color(0xFFEC5FD5) : Colors.white70),
                       Positioned(
                         right: 0,
                         top: 0,
